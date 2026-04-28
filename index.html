@@ -1,0 +1,1454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0A1628" />
+  <title>DocDiary - Doctor's Digital Diary</title>
+  <meta name="description" content="A private digital diary for doctors to manage daily patient notes, procedures, and reports." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #0A1628; --bg2: #111E35; --bg3: #1A2A45; --bg4: #22334E;
+  --accent: #3B82F6; --accent2: #2563EB; --accent-glow: rgba(59,130,246,.25);
+  --green: #10B981; --red: #EF4444; --orange: #F59E0B; --purple: #8B5CF6;
+  --text: #F1F5F9; --text2: #94A3B8; --text3: #64748B;
+  --border: rgba(255,255,255,.08); --border2: rgba(59,130,246,.3);
+  --card: rgba(26,42,69,.8); --card-hover: rgba(34,51,78,.9);
+  --shadow: 0 4px 24px rgba(0,0,0,.4); --shadow2: 0 8px 40px rgba(0,0,0,.6);
+  --radius: 16px; --radius2: 12px; --radius3: 8px;
+  --p-blue: #3B82F6; --p-black: #94A3B8; --p-red: #EF4444; --p-green: #10B981; --p-orange: #F59E0B;
+  --header-h: 60px; --nav-h: 0px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;height:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100%;overflow:hidden;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(59,130,246,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(139,92,246,.05) 0%,transparent 60%)}
+#app{height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+.screen{flex:1;display:flex;flex-direction:column;overflow:hidden;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* HEADER */
+.app-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(10,22,40,.95);
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border);min-height:var(--header-h);flex-shrink:0;position:relative;z-index:10}
+.header-logo{font-size:18px;font-weight:800;background:linear-gradient(135deg,#3B82F6,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;flex-shrink:0}
+.header-date{font-size:11px;color:var(--text2);flex:1;text-align:center;font-weight:500}
+.header-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;border:2px solid var(--border2);flex-shrink:0;overflow:hidden}
+.header-avatar img{width:100%;height:100%;object-fit:cover}
+.btn-icon{background:none;border:none;color:var(--text2);cursor:pointer;padding:6px;border-radius:var(--radius3);display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:18px}
+.btn-icon:hover{background:var(--bg3);color:var(--text)}
+.notif-dot{position:relative}.notif-dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg)}
+
+/* SCROLLABLE BODY */
+.screen-body{flex:1;overflow-y:auto;padding:12px 16px;scroll-behavior:smooth}
+.screen-body::-webkit-scrollbar{width:3px}.screen-body::-webkit-scrollbar-track{background:transparent}.screen-body::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;backdrop-filter:blur(10px);transition:all .2s}
+.card:hover{border-color:var(--border2);background:var(--card-hover)}
+.hospital-group{margin-bottom:20px}
+.hospital-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding:0 4px}
+.hospital-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent)}
+
+/* PATIENT CARD */
+.patient-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:10px;overflow:hidden;transition:all .2s;cursor:pointer}
+.patient-card:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(59,130,246,.1)}
+.patient-card.status-done{border-left:3px solid var(--green)}
+.patient-card.status-pending{border-left:3px solid var(--orange)}
+.patient-card-top{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
+.status-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--text3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.status-check.done{background:var(--green);border-color:var(--green)}
+.status-check svg{width:12px;height:12px;stroke:white;display:none}
+.status-check.done svg{display:block}
+.patient-name{font-size:15px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.color-dots{display:flex;gap:4px;align-items:center}
+.color-dot{width:14px;height:14px;border-radius:50%;cursor:pointer;transition:transform .15s;border:2px solid transparent}
+.color-dot:hover,.color-dot.active{transform:scale(1.3);border-color:white}
+.action-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:11px;border-radius:var(--radius3);padding:3px 6px;cursor:pointer;font-family:inherit;max-width:120px}
+.action-select option{background:var(--bg2)}
+.patient-card-meta{display:flex;gap:16px;padding:0 12px 8px;flex-wrap:wrap}
+.meta-item{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2)}
+.meta-item .icon{font-size:13px}
+.patient-card-note{padding:0 12px 8px;font-size:12px;color:var(--text2);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.patient-card-proc{padding:4px 12px 10px;display:flex;align-items:center;gap:6px}
+.proc-badge{background:rgba(139,92,246,.15);color:var(--purple);font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid rgba(139,92,246,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:calc(50% - 220px);background:linear-gradient(135deg,var(--accent),var(--purple));color:white;border:none;border-radius:50%;width:56px;height:56px;font-size:24px;cursor:pointer;box-shadow:0 6px 24px rgba(59,130,246,.5);display:flex;align-items:center;justify-content:center;z-index:50;transition:all .2s}
+.fab:hover{transform:scale(1.08);box-shadow:0 8px 32px rgba(59,130,246,.7)}
+@media(max-width:480px){.fab{right:20px}}
+
+/* MENU OVERLAY */
+.menu-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:flex-end}
+.menu-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.menu-panel{position:relative;z-index:1;background:var(--bg2);border-left:1px solid var(--border);width:260px;height:100%;overflow-y:auto;animation:slideRight .25s ease}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.menu-header{padding:20px 16px 16px;background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(139,92,246,.1));border-bottom:1px solid var(--border)}
+.menu-doctor-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.menu-degree{font-size:12px;color:var(--accent)}
+.menu-items{padding:8px 0}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:all .2s;position:relative;font-size:14px;font-weight:500;color:var(--text2)}
+.menu-item:hover{background:var(--bg3);color:var(--text)}
+.menu-item .mi-icon{font-size:20px;width:24px;text-align:center}
+.menu-item .mi-badge{position:absolute;right:16px;background:var(--red);color:white;font-size:10px;font-weight:700;border-radius:10px;padding:2px 6px}
+.menu-sep{height:1px;background:var(--border);margin:4px 16px}
+
+/* FORMS */
+.form-screen{flex:1;overflow-y:auto;padding:16px}
+.form-screen::-webkit-scrollbar{width:3px}.form-screen::-webkit-scrollbar-thumb{background:var(--bg4)}
+.form-section{margin-bottom:20px}
+.form-section-title{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.form-label .req{color:var(--red);margin-left:2px}
+.form-control{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);color:var(--text);font-family:inherit;font-size:14px;padding:10px 12px;transition:border .2s;outline:none}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.form-control::placeholder{color:var(--text3)}
+select.form-control{cursor:pointer}
+select.form-control option{background:var(--bg2)}
+textarea.form-control{resize:none;line-height:1.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.char-count{text-align:right;font-size:11px;color:var(--text3);margin-top:3px}
+
+/* AUTOCOMPLETE */
+.autocomplete-wrap{position:relative}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius3);z-index:50;max-height:180px;overflow-y:auto;box-shadow:var(--shadow)}
+.autocomplete-item{padding:10px 12px;font-size:13px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item:hover{background:var(--bg3);color:var(--accent)}
+
+/* RICH TEXT EDITOR */
+.rte-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);overflow:hidden;transition:border .2s}
+.rte-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.rte-toolbar{display:flex;gap:4px;padding:6px 10px;background:var(--bg4);border-bottom:1px solid var(--border)}
+.rte-btn{background:none;border:none;color:var(--text2);cursor:pointer;padding:4px 8px;border-radius:4px;font-size:13px;font-weight:700;transition:all .15s}
+.rte-btn:hover,.rte-btn.active{background:var(--accent);color:white}
+.rte-content{padding:10px 12px;min-height:90px;max-height:150px;overflow-y:auto;outline:none;font-size:14px;line-height:1.6;color:var(--text)}
+.rte-content:empty::before{content:attr(data-placeholder);color:var(--text3)}
+
+/* PHOTO GRID */
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.photo-thumb{aspect-ratio:1;border-radius:var(--radius3);background:var(--bg3);border:1px dashed var(--border);overflow:hidden;position:relative;cursor:pointer}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del-photo{position:absolute;top:2px;right:2px;background:rgba(239,68,68,.85);border:none;color:white;border-radius:50%;width:18px;height:18px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.photo-add-btn{aspect-ratio:1;border-radius:var(--radius3);background:var(--bg3);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;color:var(--text3);transition:all .2s}
+.photo-add-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* PROFILE PIC */
+.profile-pic-upload{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+.profile-pic-circle{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--bg3),var(--bg4));border:3px solid var(--border2);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.profile-pic-circle img{width:100%;height:100%;object-fit:cover}
+.profile-pic-circle .placeholder{font-size:36px;color:var(--text3)}
+.profile-pic-circle .overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.profile-pic-circle:hover .overlay{opacity:1}
+
+/* COLOUR PICKER */
+.color-picker-row{display:flex;gap:10px;margin-top:6px}
+.color-opt{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.color-opt:hover{transform:scale(1.15)}
+.color-opt.selected{border-color:white;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.color-opt svg{width:16px;height:16px;stroke:white;display:none}
+.color-opt.selected svg{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--radius2);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;box-shadow:0 4px 16px rgba(59,130,246,.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(59,130,246,.5)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--border2)}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:var(--radius3)}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:10px;margin-top:20px}
+.btn-row .btn{flex:1}
+
+/* SETUP SCREEN */
+.setup-screen{background:var(--bg);min-height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+.setup-hero{padding:40px 24px 20px;text-align:center}
+.setup-logo{font-size:32px;font-weight:800;background:linear-gradient(135deg,#3B82F6,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.setup-sub{font-size:14px;color:var(--text2);margin-bottom:30px}
+.setup-form{padding:0 24px 40px;display:flex;flex-direction:column;gap:14px}
+
+/* STAT CHIPS */
+.stat-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.stat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.stat-chip .dot{width:8px;height:8px;border-radius:50%}
+
+/* CATEGORY BADGE */
+.cat-badge{background:rgba(59,130,246,.15);color:var(--accent);border:1px solid rgba(59,130,246,.25);font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+
+/* TEMPLATES */
+.template-tag{display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;margin:3px}
+.template-tag button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 0 0 2px;transition:color .15s}
+.template-tag button:hover{color:var(--red)}
+.tags-wrap{display:flex;flex-wrap:wrap;min-height:40px;padding:4px}
+
+/* REPORTS */
+.report-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:16px;margin-bottom:12px}
+.report-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.report-row:last-child{border-bottom:none}
+.report-row label{color:var(--text2);font-weight:500;min-width:120px}
+.report-row span{color:var(--text);font-weight:600;text-align:right}
+
+/* BOOKING */
+.booking-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.booking-time{text-align:center;min-width:50px}
+.booking-time .btime{font-size:16px;font-weight:700;color:var(--accent)}
+.booking-time .bdate{font-size:10px;color:var(--text3)}
+.booking-info{flex:1}
+.booking-name{font-size:14px;font-weight:600}
+.booking-proc{font-size:12px;color:var(--text2);margin-top:2px}
+.booking-hosp{font-size:11px;color:var(--text3)}
+
+/* NOTIFICATIONS */
+.notif-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.notif-icon{font-size:24px;flex-shrink:0}
+.notif-content{flex:1}
+.notif-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.notif-sub{font-size:12px;color:var(--text2)}
+.notif-time{font-size:11px;color:var(--text3);margin-top:4px}
+.notif-pending{border-left:3px solid var(--red)}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;max-width:280px;text-align:center}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:var(--green);background:rgba(16,185,129,.15)}
+.toast.error{border-color:var(--red);background:rgba(239,68,68,.15)}
+.toast.info{border-color:var(--accent);background:rgba(59,130,246,.15)}
+
+/* MODAL */
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;backdrop-filter:blur(4px)}
+#modal-overlay.hidden{display:none}
+.modal{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px;border-top:1px solid var(--border);animation:slideUp .25s ease}
+.modal-handle{width:40px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:16px}
+.modal::-webkit-scrollbar{width:3px}.modal::-webkit-scrollbar-thumb{background:var(--bg4)}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;flex-shrink:0}
+.section-title{font-size:18px;font-weight:700}
+.back-btn{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:4px;line-height:1;display:flex;align-items:center}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state .ei{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:14px;margin-bottom:16px}
+
+/* DATE NAV */
+.date-nav{display:flex;align-items:center;gap:8px;padding:8px 16px;flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border)}
+.date-nav button{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius3);width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.date-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.date-nav-label{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--text)}
+.date-today-btn{background:rgba(59,130,246,.15)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-size:10px!important;font-weight:700;width:auto!important;padding:0 8px;letter-spacing:.5px;font-family:inherit}
+
+/* PROFILE SCREEN */
+.profile-header{display:flex;flex-direction:column;align-items:center;padding:24px 16px 16px;background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(139,92,246,.08));border-bottom:1px solid var(--border)}
+.profile-name{font-size:20px;font-weight:800;margin-top:12px}
+.profile-degree{font-size:13px;color:var(--accent);font-weight:600;margin-top:2px}
+.profile-designation{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* SHIMMER */
+.shimmer{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* CATEGORY EDITOR */
+.cat-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.cat-key{background:var(--accent);color:white;font-weight:700;font-size:13px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-name-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);color:var(--text);font-size:13px;padding:6px 10px;font-family:inherit}
+.cat-name-input:focus{outline:none;border-color:var(--accent)}
+
+/* PRINT */
+@media print{
+  .no-print{display:none!important}
+  body{background:white;color:black}
+  .report-card{border:1px solid #ddd;page-break-inside:avoid}
+}
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="toast-container"></div>
+    <div id="modal-overlay" class="hidden"></div>
+  </div>
+  <script>
+'use strict';
+var COLORS={Blue:'#3B82F6',Black:'#9CA3AF',Red:'#EF4444',Green:'#10B981',Orange:'#F59E0B'};
+var ACTIONS=['Review Tomorrow','Discharge','Sign Off','Expired'];
+var CAT_KEYS='ABCDEFGHIJ'.split('');
+var DEFAULT_CATS=CAT_KEYS.reduce((a,k)=>({...a,[k]:k}),{});
+
+var DB={
+  _g(k){try{return JSON.parse(localStorage.getItem('dd_'+k))}catch{return null}},
+  _s(k,v){localStorage.setItem('dd_'+k,JSON.stringify(v))},
+  getProfile(){return this._g('profile')||{}},
+  setProfile(v){this._s('profile',v)},
+  isSetup(){return this._g('setup')===true},
+  markSetup(){this._s('setup',true)},
+  getPatients(){return this._g('patients')||[]},
+  setPatients(v){this._s('patients',v)},
+  getTemplates(){return this._g('templates')||{hospitals:[],doctors:[],categories:{...DEFAULT_CATS},diagnoses:[],procedures:[]}},
+  setTemplates(v){this._s('templates',v)},
+  getBookings(){return this._g('bookings')||[]},
+  setBookings(v){this._s('bookings',v)},
+};
+
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function prevKey(k){const d=new Date(k);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)}
+function nextKey(k){const d=new Date(k);d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)}
+function fmtDate(k){return new Date(k+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function fmtTime(iso){return new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+
+function isPatientActiveOn(p,dateKey){
+  const entries=p.entries||{};
+  if(entries[dateKey]) return true;
+  // find last entry before dateKey
+  const prior=Object.keys(entries).filter(d=>d<dateKey).sort();
+  if(prior.length===0){
+    // no prior entries: active if created on or before this date
+    return (p.createdAt||'').slice(0,10)<=dateKey;
+  }
+  const last=prior[prior.length-1];
+  return entries[last].action==='Review Tomorrow';
+}
+
+function getEntryForDate(p,dateKey){
+  return (p.entries||{})[dateKey]||{dailyNote:'',photos:[],procedure:'',action:'Review Tomorrow',status:'Pending',stamps:[]};
+}
+
+function saveEntry(patientId,dateKey,entry){
+  const patients=DB.getPatients();
+  const idx=patients.findIndex(p=>p.id===patientId);
+  if(idx===-1) return;
+  if(!patients[idx].entries) patients[idx].entries={};
+  patients[idx].entries[dateKey]=entry;
+  DB.setPatients(patients);
+}
+
+function addToTemplate(field,value){
+  if(!value||!value.trim()) return;
+  const t=DB.getTemplates();
+  const arr=t[field]||[];
+  if(!arr.includes(value.trim())){arr.unshift(value.trim());t[field]=arr.slice(0,30);DB.setTemplates(t);}
+}
+
+function toast(msg,type='success'){
+  const c=document.getElementById('toast-container');
+  if(!c) return;
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.textContent=msg;
+  c.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),10);
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},3000);
+}
+
+function showModal(html,onClose){
+  const ov=document.getElementById('modal-overlay');
+  ov.innerHTML='<div class="modal"><div class="modal-handle"></div>'+html+'</div>';
+  ov.classList.remove('hidden');
+  ov.addEventListener('click',function h(e){if(e.target===ov){ov.classList.add('hidden');ov.innerHTML='';if(onClose)onClose();ov.removeEventListener('click',h);}});
+}
+
+function closeModal(){
+  const ov=document.getElementById('modal-overlay');
+  ov.classList.add('hidden');
+  ov.innerHTML='';
+}
+
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+'use strict';
+
+// -- ROUTER --------------------------------------------------
+window.Router={
+  stack:[],
+  go(screen,data={}){
+    this.stack.push({screen:App.currentScreen,data:App.currentData});
+    App.show(screen,data);
+  },
+  back(){
+    const prev=this.stack.pop();
+    if(prev&&prev.screen) App.show(prev.screen,prev.data||{});
+    else App.show('home',{});
+  }
+};
+
+// -- MENU -----------------------------------------------------
+function renderMenu(){
+  const prof=DB.getProfile();
+  const bookings=DB.getBookings().filter(b=>b.status==='Pending');
+  const initials=(prof.firstName||'D')[0].toUpperCase();
+  const html=`
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-backdrop" onclick="closeMenu()"></div>
+    <div class="menu-panel">
+      <div class="menu-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="header-avatar" style="width:48px;height:48px;font-size:18px">${prof.profilePic?`<img src="${prof.profilePic}" />`:`<span>${initials}</span>`}</div>
+          <div>
+            <div class="menu-doctor-name">Dr. ${escHtml(prof.firstName||'')} ${escHtml(prof.lastName||'')}</div>
+            <div class="menu-degree">${escHtml(prof.degree||'')} ${escHtml(prof.designation||'')}</div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-items">
+        <div class="menu-item" onclick="closeMenu();App.show('settings')"><span class="mi-icon">⚙️</span>Settings</div>
+        <div class="menu-item" onclick="closeMenu();App.show('templates')"><span class="mi-icon">📋</span>Templates</div>
+        <div class="menu-item" onclick="closeMenu();App.show('notifications')">${bookings.length?'<span class="notif-dot">':''}<span class="mi-icon">🔔</span>Notifications${bookings.length?`<span class="mi-badge">${bookings.length}</span>`:''}</span></div>
+        <div class="menu-item" onclick="closeMenu();App.show('reports')"><span class="mi-icon">📊</span>Reports</div>
+        <div class="menu-item" onclick="closeMenu();App.show('book')"><span class="mi-icon">📅</span>Book Procedure</div>
+        <div class="menu-sep"></div>
+        <div class="menu-item" onclick="closeMenu();App.show('home')"><span class="mi-icon">🏠</span>Home</div>
+      </div>
+    </div>
+  </div>`;
+  const el=document.createElement('div');
+  el.id='menuContainer';
+  el.innerHTML=html;
+  document.getElementById('app').appendChild(el);
+}
+function openMenu(){if(!document.getElementById('menuContainer'))renderMenu();}
+function closeMenu(){const m=document.getElementById('menuContainer');if(m)m.remove();}
+
+// -- HEADER helper --------------------------------------------
+function buildHeader(dateKey,showDate=true){
+  const prof=DB.getProfile();
+  const initials=(prof.firstName||'D')[0].toUpperCase();
+  const bookings=DB.getBookings().filter(b=>b.status==='Pending');
+  return `
+  <div class="app-header">
+    <div class="header-logo">DocDiary</div>
+    ${showDate?`<div class="header-date">${fmtDate(dateKey||todayKey())}</div>`:'<div style="flex:1"></div>'}
+    ${bookings.length?`<button class="btn-icon notif-dot" onclick="App.show('notifications')" title="Notifications">🔔</button>`:''}
+    <div class="header-avatar" onclick="openMenu()">${prof.profilePic?`<img src="${prof.profilePic}" />`:`<span>${initials}</span>`}</div>
+  </div>`;
+}
+
+// -- AUTOCOMPLETE helper --------------------------------------
+function autocomplete(inputId,listId,items){
+  const inp=document.getElementById(inputId);
+  const lst=document.getElementById(listId);
+  if(!inp||!lst) return;
+  inp.addEventListener('input',()=>{
+    const val=inp.value.toLowerCase();
+    const matches=items.filter(i=>i.toLowerCase().includes(val)&&i.toLowerCase()!==val);
+    if(!val||!matches.length){lst.innerHTML='';lst.style.display='none';return;}
+    lst.innerHTML=matches.map(m=>`<div class="autocomplete-item" onmousedown="event.preventDefault();document.getElementById('${inputId}').value='${escHtml(m)}';document.getElementById('${listId}').style.display='none'">${escHtml(m)}</div>`).join('');
+    lst.style.display='block';
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>{lst.style.display='none'},200));
+}
+
+// -- COLOR PICKER helper --------------------------------------
+function renderColorPicker(selected,name){
+  return Object.entries(COLORS).map(([c,hex])=>`
+    <div class="color-opt ${selected===c?'selected':''}" style="background:${hex}" onclick="selectColor(this,'${c}','${name}')" title="${c}">
+      <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke-width="3"/></svg>
+    </div>`).join('');
+}
+window.selectColor=function(el,color,name){
+  el.closest('.color-picker-row').querySelectorAll('.color-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  const inp=document.querySelector(`input[name="${name}"]`);
+  if(inp) inp.value=color;
+};
+
+// -- RICH TEXT EDITOR -----------------------------------------
+function buildRTE(id,placeholder,maxChars=500){
+  return `
+  <div class="rte-wrap">
+    <div class="rte-toolbar">
+      <button class="rte-btn" type="button" onmousedown="event.preventDefault();document.execCommand('bold')" title="Bold"><b>B</b></button>
+      <button class="rte-btn" type="button" onmousedown="event.preventDefault();document.execCommand('italic')" title="Italic"><i>I</i></button>
+      <button class="rte-btn" type="button" onmousedown="event.preventDefault();document.execCommand('underline')" title="Underline"><u>U</u></button>
+    </div>
+    <div id="${id}" class="rte-content" contenteditable="true" data-placeholder="${placeholder}" data-maxchars="${maxChars}"
+      oninput="onRteInput(this,${maxChars})"></div>
+  </div>
+  <div class="char-count"><span id="${id}_count">0</span>/${maxChars}</div>`;
+}
+window.onRteInput=function(el,max){
+  const cnt=document.getElementById(el.id+'_count');
+  const text=el.innerText||'';
+  if(text.length>max){el.innerText=text.slice(0,max);}
+  if(cnt) cnt.textContent=(el.innerText||'').length;
+};
+function setRteContent(id,html){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.innerHTML=html||'';
+  const cnt=document.getElementById(id+'_count');
+  if(cnt) cnt.textContent=(el.innerText||'').length;
+}
+function getRteContent(id){
+  const el=document.getElementById(id);
+  return el?el.innerHTML:'';
+}
+
+// -- PHOTO helpers --------------------------------------------
+var _photos=[];
+function initPhotos(existing=[]){_photos=[...existing];}
+function renderPhotos(){
+  const grid=document.getElementById('photoGrid');
+  if(!grid) return;
+  grid.innerHTML=_photos.map((src,i)=>`
+    <div class="photo-thumb"><img src="${src}" /><button class="del-photo" onclick="delPhoto(${i})">×</button></div>`).join('')+
+    `<div class="photo-add-btn" onclick="document.getElementById('photoInput').click()">+</div>`;
+}
+window.delPhoto=function(i){_photos.splice(i,1);renderPhotos();};
+function setupPhotoInput(){
+  const inp=document.getElementById('photoInput');
+  if(!inp) return;
+  inp.addEventListener('change',function(){
+    Array.from(this.files).forEach(f=>{
+      const r=new FileReader();
+      r.onload=e=>{_photos.push(e.target.result);renderPhotos();};
+      r.readAsDataURL(f);
+    });
+    this.value='';
+  });
+}
+
+'use strict';
+
+// -----------------------------------------------
+// SCREENS
+// -----------------------------------------------
+
+// -- PROFILE SETUP --------------------------------------------
+function screenSetup(){
+  const prof=DB.getProfile();
+  return `
+  <div class="setup-screen screen">
+    <div class="setup-hero">
+      <div class="setup-logo">🩺 DocDiary</div>
+      <div class="setup-sub">Your private patient diary. Set up your profile to begin.</div>
+    </div>
+    <div class="setup-form">
+      <div class="profile-pic-upload">
+        <div class="profile-pic-circle" onclick="document.getElementById('setupPic').click()">
+          <span id="setupPicPreview" class="placeholder">👨‍⚕️</span>
+          <div class="overlay">📷</div>
+        </div>
+        <input type="file" id="setupPic" accept="image/*" style="display:none" onchange="previewPic(this,'setupPicPreview','setupPicData')" />
+        <input type="hidden" id="setupPicData" />
+        <span style="font-size:12px;color:var(--text3)">Tap to add profile photo (optional)</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">First Name <span class="req">*</span></label>
+        <input id="sfName" class="form-control" type="text" placeholder="First name" value="${escHtml(prof.firstName||'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input id="slName" class="form-control" type="text" placeholder="Last name" value="${escHtml(prof.lastName||'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Highest Medical Degree</label>
+        <input id="sDeg" class="form-control" type="text" placeholder="e.g. MBBS, MD, MS" value="${escHtml(prof.degree||'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Designation</label>
+        <input id="sDes" class="form-control" type="text" placeholder="e.g. Senior Consultant" value="${escHtml(prof.designation||'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input id="sPhone" class="form-control" type="tel" placeholder="10-digit phone" value="${escHtml(prof.phone||'')}" maxlength="10" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email ID</label>
+        <input id="sEmail" class="form-control" type="email" placeholder="email@example.com" value="${escHtml(prof.email||'')}" />
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="saveProfile()">Save & Continue →</button>
+    </div>
+  </div>`;
+}
+
+window.previewPic=function(inp,previewId,dataId){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const prev=document.getElementById(previewId);
+    if(prev){prev.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`;prev.className='';}
+    const d=document.getElementById(dataId);
+    if(d) d.value=e.target.result;
+  };
+  r.readAsDataURL(f);
+};
+
+window.saveProfile=function(){
+  const fn=document.getElementById('sfName').value.trim();
+  if(!fn){toast('First name is required','error');return;}
+  DB.setProfile({
+    firstName:fn,lastName:document.getElementById('slName').value.trim(),
+    degree:document.getElementById('sDeg').value.trim(),
+    designation:document.getElementById('sDes').value.trim(),
+    phone:document.getElementById('sPhone').value.trim(),
+    email:document.getElementById('sEmail').value.trim(),
+    profilePic:document.getElementById('setupPicData').value||null
+  });
+  DB.markSetup();
+  toast('Profile saved!');
+  App.show('home');
+};
+
+// -- HOME SCREEN -----------------------------------------------
+function screenHome(data={}){
+  const dateKey=data.dateKey||todayKey();
+  const isToday=dateKey===todayKey();
+  const patients=DB.getPatients();
+  const active=patients.filter(p=>isPatientActiveOn(p,dateKey));
+
+  // Group by hospital
+  const groups={};
+  active.forEach(p=>{
+    const h=p.hospitalName||'(No Hospital)';
+    if(!groups[h]) groups[h]=[];
+    groups[h].push(p);
+  });
+
+  const stats={done:0,pending:0};
+  active.forEach(p=>{const e=getEntryForDate(p,dateKey);if(e.status==='Done')stats.done++;else stats.pending++;});
+
+  let html=buildHeader(dateKey)+`
+  <div class="date-nav">
+    <button onclick="App.show('home',{dateKey:'${prevKey(dateKey)}'})">‹</button>
+    <span class="date-nav-label">${fmtDate(dateKey)}</span>
+    ${!isToday?`<button class="date-today-btn" onclick="App.show('home',{dateKey:'${todayKey()}'})">TODAY</button>`:''}
+    <button onclick="App.show('home',{dateKey:'${nextKey(dateKey)}'})" ${isToday?'disabled style="opacity:.3"':''}>›</button>
+  </div>
+  <div class="screen-body">
+    <div class="stat-row">
+      <div class="stat-chip"><span class="dot" style="background:var(--green)"></span>${stats.done} Done</div>
+      <div class="stat-chip"><span class="dot" style="background:var(--orange)"></span>${stats.pending} Pending</div>
+      <div class="stat-chip"><span class="dot" style="background:var(--accent)"></span>${active.length} Total</div>
+    </div>`;
+
+  if(!active.length){
+    html+=`<div class="empty-state"><div class="ei">📋</div><p>No patients for this date.<br>Tap + to add a new patient.</p></div>`;
+  } else {
+    Object.entries(groups).forEach(([hosp,pts])=>{
+      html+=`<div class="hospital-group"><div class="hospital-label">🏥 ${escHtml(hosp)}</div>`;
+      pts.forEach(p=>{
+        const e=getEntryForDate(p,dateKey);
+        const color=COLORS[p.colourCode]||COLORS.Blue;
+        const isDone=e.status==='Done';
+        html+=`
+        <div class="patient-card ${isDone?'status-done':'status-pending'}" id="pc_${p.id}">
+          <div class="patient-card-top">
+            <div class="status-check ${isDone?'done':''}" onclick="toggleStatus('${p.id}','${dateKey}',event)" title="${isDone?'Done':'Pending'}">
+              <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke-width="3"/></svg>
+            </div>
+            <div class="patient-name" style="color:${color}" onclick="App.show('patient',{id:'${p.id}',dateKey:'${dateKey}'})">${escHtml(p.name)}</div>
+            <div class="color-dots">${Object.entries(COLORS).map(([c,h])=>`<div class="color-dot ${p.colourCode===c?'active':''}" style="background:${h}" title="${c}" onclick="setPatientColor('${p.id}','${c}',event)"></div>`).join('')}</div>
+            <select class="action-select" onchange="setAction('${p.id}','${dateKey}',this.value)">
+              ${ACTIONS.map(a=>`<option value="${a}" ${e.action===a?'selected':''}>${a}</option>`).join('')}
+            </select>
+          </div>
+          <div class="patient-card-meta">
+            ${p.roomNo?`<div class="meta-item"><span class="icon">🛏</span>${escHtml(p.roomNo)}</div>`:''}
+            ${p.admittingDoctor?`<div class="meta-item"><span class="icon">👨‍⚕️</span>${escHtml(p.admittingDoctor)}</div>`:''}
+            ${p.category?`<div class="cat-badge">${escHtml(DB.getTemplates().categories[p.category]||p.category)}</div>`:''}
+          </div>
+          ${e.dailyNote?`<div class="patient-card-note">${e.dailyNote.replace(/<[^>]+>/g,' ')}</div>`:''}
+          ${e.procedure?`<div class="patient-card-proc"><span class="proc-badge">⚡ ${escHtml(e.procedure)}</span></div>`:''}
+        </div>`;
+      });
+      html+='</div>';
+    });
+  }
+
+  html+=`</div><button class="fab" onclick="App.show('addPatient',{dateKey:'${dateKey}'})" title="Add Patient">+</button>`;
+  return html;
+}
+
+window.toggleStatus=function(pid,dateKey,ev){
+  ev.stopPropagation();
+  const patients=DB.getPatients();
+  const p=patients.find(x=>x.id===pid); if(!p) return;
+  const e=getEntryForDate(p,dateKey);
+  e.status=e.status==='Done'?'Pending':'Done';
+  saveEntry(pid,dateKey,e);
+  App.show('home',{dateKey});
+};
+
+window.setAction=function(pid,dateKey,action){
+  const patients=DB.getPatients();
+  const p=patients.find(x=>x.id===pid); if(!p) return;
+  const e=getEntryForDate(p,dateKey);
+  e.action=action;
+  saveEntry(pid,dateKey,e);
+  if(action!=='Review Tomorrow') toast(`Patient marked: ${action}`,'info');
+};
+
+window.setPatientColor=function(pid,color,ev){
+  ev.stopPropagation();
+  const patients=DB.getPatients();
+  const idx=patients.findIndex(x=>x.id===pid); if(idx===-1) return;
+  patients[idx].colourCode=color;
+  DB.setPatients(patients);
+  App.show('home',{dateKey:todayKey()});
+};
+
+'use strict';
+
+// -- ADD / EDIT PATIENT ----------------------------------------
+function screenAddPatient(data={}){
+  const {id,dateKey=todayKey()}=data;
+  const patients=DB.getPatients();
+  const p=id?patients.find(x=>x.id===id):null;
+  const e=p?getEntryForDate(p,dateKey):{dailyNote:'',photos:[],procedure:'',action:'Review Tomorrow',status:'Pending'};
+  const t=DB.getTemplates();
+  const isEdit=!!p;
+  const cats=t.categories||{...DEFAULT_CATS};
+
+  const ageYears=p?Math.floor((p.ageMonths||0)/12):(p?p.ageYears||0:0);
+  const ageMons=p?((p.ageMonths||0)%12):(p?p.ageMonths||0:0);
+
+  const html=buildHeader(dateKey,false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">${isEdit?'Edit Patient':'New Patient'}</span>
+    ${isEdit?`<button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Delete</button>`:'<div></div>'}
+  </div>
+  <div class="form-screen" id="patientFormBody">
+    <div class="form-section">
+      <div class="form-section-title">Patient Info</div>
+      <div class="profile-pic-upload" style="padding:12px 0">
+        <div class="profile-pic-circle" onclick="document.getElementById('patPic').click()">
+          <span id="patPicPreview" class="placeholder">👤</span>
+          <div class="overlay">📷</div>
+        </div>
+        <input type="file" id="patPic" accept="image/*" capture="environment" style="display:none" onchange="previewPic(this,'patPicPreview','patPicData')" />
+        <input type="hidden" id="patPicData" value="${escHtml(p&&p.profilePic||'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Patient Name <span class="req">*</span></label>
+        <input id="pName" class="form-control" type="text" placeholder="Full name" value="${escHtml(p?p.name:'')}" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Age (Years)</label>
+          <select id="pAgeY" class="form-control">
+            ${Array.from({length:121},(_,i)=>`<option value="${i}" ${ageYears===i?'selected':''}>${i} yr</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age (Months)</label>
+          <select id="pAgeM" class="form-control">
+            ${Array.from({length:12},(_,i)=>`<option value="${i}" ${ageMons===i?'selected':''}>${i} mo</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select id="pGender" class="form-control">
+          <option value="">Select</option>
+          <option value="Male" ${p&&p.gender==='Male'?'selected':''}>Male</option>
+          <option value="Female" ${p&&p.gender==='Female'?'selected':''}>Female</option>
+          <option value="Other" ${p&&p.gender==='Other'?'selected':''}>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Patient Phone</label>
+        <input id="pPhone" class="form-control" type="tel" maxlength="10" placeholder="10-digit number" value="${escHtml(p?p.phone||'':'')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Patient ID</label>
+        <input id="pPatId" class="form-control" type="text" placeholder="Hospital ID / MRN" value="${escHtml(p?p.patientId||'':'')}" />
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Admission Details</div>
+      <div class="form-group autocomplete-wrap">
+        <label class="form-label">Hospital Name</label>
+        <input id="pHosp" class="form-control" type="text" placeholder="Hospital name" value="${escHtml(p?p.hospitalName||'':'')}" autocomplete="off" />
+        <div id="pHospList" class="autocomplete-list" style="display:none"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Room No.</label>
+          <input id="pRoom" class="form-control" type="text" placeholder="Room / Bed" value="${escHtml(p?p.roomNo||'':'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select id="pCat" class="form-control">
+            ${Object.entries(cats).map(([k,v])=>`<option value="${k}" ${p&&p.category===k?'selected':''}>${k} – ${escHtml(v)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group autocomplete-wrap">
+        <label class="form-label">Admitting Doctor</label>
+        <input id="pAdDoc" class="form-control" type="text" placeholder="Dr. name" value="${escHtml(p?p.admittingDoctor||'':'')}" autocomplete="off" />
+        <div id="pAdDocList" class="autocomplete-list" style="display:none"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Diagnosis</label>
+        <textarea id="pDiag" class="form-control" rows="2" placeholder="Primary diagnosis">${escHtml(p?p.diagnosis||'':'')}</textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Daily Entry — ${fmtDate(dateKey)}</div>
+      <div class="form-group">
+        <label class="form-label">Daily Note (max 500 chars)</label>
+        ${buildRTE('pNote','Enter clinical notes, observations...',500)}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Photos</label>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none" />
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+      <div class="form-group autocomplete-wrap">
+        <label class="form-label">Procedure</label>
+        <input id="pProc" class="form-control" type="text" placeholder="Procedure performed" value="${escHtml(e.procedure||'')}" autocomplete="off" />
+        <div id="pProcList" class="autocomplete-list" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Status & Action</div>
+      <div class="form-group">
+        <label class="form-label">Colour Code</label>
+        <input type="hidden" id="pColor" name="pColor" value="${p?p.colourCode||'Blue':'Blue'}" />
+        <div class="color-picker-row">${renderColorPicker(p?p.colourCode||'Blue':'Blue','pColor')}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Action</label>
+        <select id="pAction" class="form-control">
+          ${ACTIONS.map(a=>`<option value="${a}" ${e.action===a?'selected':''}>${a}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:12px;padding:10px 0">
+        <label class="form-label" style="margin:0">Status</label>
+        <div class="status-check ${e.status==='Done'?'done':''}" id="statusToggle" onclick="this.classList.toggle('done')">
+          <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke-width="3"/></svg>
+        </div>
+        <span style="font-size:13px;color:var(--text2)" id="statusLabel">${e.status==='Done'?'Done':'Pending'}</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="Router.back()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePatient('${id||''}','${dateKey}')">💾 Save Patient</button>
+    </div>
+    <div style="height:80px"></div>
+  </div>`;
+
+  return html;
+}
+
+window.savePatient=function(id,dateKey){
+  const name=document.getElementById('pName').value.trim();
+  if(!name){toast('Patient name is required','error');return;}
+  const phone=document.getElementById('pPhone').value.trim();
+  if(phone&&phone.length!==10){toast('Phone must be 10 digits','error');return;}
+
+  const hosp=document.getElementById('pHosp').value.trim();
+  const adDoc=document.getElementById('pAdDoc').value.trim();
+  const proc=document.getElementById('pProc').value.trim();
+  const diag=document.getElementById('pDiag').value.trim();
+  const statusDone=document.getElementById('statusToggle').classList.contains('done');
+
+  // Save to templates
+  if(hosp) addToTemplate('hospitals',hosp);
+  if(adDoc) addToTemplate('doctors',adDoc);
+  if(proc) addToTemplate('procedures',proc);
+  if(diag) addToTemplate('diagnoses',diag);
+
+  const entry={
+    dailyNote:getRteContent('pNote'),
+    photos:[..._photos],
+    procedure:proc,
+    action:document.getElementById('pAction').value,
+    status:statusDone?'Done':'Pending',
+    stamps:[]
+  };
+
+  const patients=DB.getPatients();
+  const ageMonths=parseInt(document.getElementById('pAgeY').value)*12+parseInt(document.getElementById('pAgeM').value);
+
+  if(id){
+    const idx=patients.findIndex(p=>p.id===id);
+    if(idx!==-1){
+      patients[idx]={...patients[idx],
+        name,ageMonths,gender:document.getElementById('pGender').value,
+        hospitalName:hosp,roomNo:document.getElementById('pRoom').value.trim(),
+        admittingDoctor:adDoc,patientId:document.getElementById('pPatId').value.trim(),
+        phone,category:document.getElementById('pCat').value,
+        diagnosis:diag,colourCode:document.getElementById('pColor').value,
+        profilePic:document.getElementById('patPicData').value||patients[idx].profilePic
+      };
+      if(!patients[idx].entries) patients[idx].entries={};
+      patients[idx].entries[dateKey]=entry;
+    }
+  } else {
+    patients.push({
+      id:genId(),createdAt:new Date().toISOString(),
+      name,ageMonths,gender:document.getElementById('pGender').value,
+      hospitalName:hosp,roomNo:document.getElementById('pRoom').value.trim(),
+      admittingDoctor:adDoc,patientId:document.getElementById('pPatId').value.trim(),
+      phone,category:document.getElementById('pCat').value,
+      diagnosis:diag,colourCode:document.getElementById('pColor').value,
+      profilePic:document.getElementById('patPicData').value||null,
+      entries:{[dateKey]:entry}
+    });
+  }
+  DB.setPatients(patients);
+  toast('Patient saved!');
+  App.show('home',{dateKey});
+};
+
+window.deletePatient=function(id){
+  showModal(`
+    <div class="modal-title">Delete Patient?</div>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:20px">This will permanently remove this patient and all their entries.</p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete('${id}')">Delete</button>
+    </div>`);
+};
+window.confirmDelete=function(id){
+  const patients=DB.getPatients().filter(p=>p.id!==id);
+  DB.setPatients(patients);
+  closeModal();
+  toast('Patient deleted','info');
+  App.show('home');
+};
+
+// -- PATIENT DETAIL ---------------------------------------------
+function screenPatient(data={}){
+  const {id,dateKey=todayKey()}=data;
+  const patients=DB.getPatients();
+  const p=patients.find(x=>x.id===id);
+  if(!p) return screenHome(data);
+  const e=getEntryForDate(p,dateKey);
+  const color=COLORS[p.colourCode]||COLORS.Blue;
+  const cats=DB.getTemplates().categories||{};
+  const ageY=Math.floor((p.ageMonths||0)/12);
+  const ageM=(p.ageMonths||0)%12;
+
+  return buildHeader(dateKey,false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title" style="color:${color}">${escHtml(p.name)}</span>
+    <button class="btn btn-secondary btn-sm" onclick="App.show('addPatient',{id:'${id}',dateKey:'${dateKey}'})">✏️ Edit</button>
+  </div>
+  <div class="screen-body">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">
+          ${p.profilePic?`<img src="${p.profilePic}" style="width:100%;height:100%;object-fit:cover" />`:'👤'}
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:${color}">${escHtml(p.name)}</div>
+          <div style="font-size:12px;color:var(--text2)">${p.gender||''} ${ageY?ageY+' yr ':''} ${ageM?ageM+' mo':''}</div>
+          ${p.phone?`<div style="font-size:12px;color:var(--text3)">📞 ${escHtml(p.phone)}</div>`:''}
+        </div>
+      </div>
+      ${p.diagnosis?`<div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:10px;font-size:13px;color:var(--text2)">🔬 ${escHtml(p.diagnosis)}</div>`:''}
+    </div>
+
+    <div class="report-card">
+      <div class="report-row"><label>Hospital</label><span>${escHtml(p.hospitalName||'—')}</span></div>
+      <div class="report-row"><label>Room / Bed</label><span>${escHtml(p.roomNo||'—')}</span></div>
+      <div class="report-row"><label>Admitting Doctor</label><span>${escHtml(p.admittingDoctor||'—')}</span></div>
+      <div class="report-row"><label>Patient ID</label><span>${escHtml(p.patientId||'—')}</span></div>
+      <div class="report-row"><label>Category</label><span>${escHtml(cats[p.category]||p.category||'—')}</span></div>
+      <div class="report-row"><label>Colour Code</label><span style="color:${color}">● ${p.colourCode||'Blue'}</span></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">
+      📅 Daily Entry – ${fmtDate(dateKey)}
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:600;color:var(--text2)">Status</span>
+        <span style="font-size:13px;font-weight:700;color:${e.status==='Done'?'var(--green)':'var(--orange)'}">${e.status}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:600;color:var(--text2)">Action</span>
+        <span style="font-size:13px;font-weight:700">${e.action||'—'}</span>
+      </div>
+      ${e.dailyNote?`<div style="font-size:13px;line-height:1.6;border-top:1px solid var(--border);padding-top:10px;color:var(--text)">${e.dailyNote}</div>`:''}
+      ${e.procedure?`<div style="margin-top:10px"><span class="proc-badge">⚡ ${escHtml(e.procedure)}</span></div>`:''}
+    </div>
+    ${e.photos&&e.photos.length?`
+    <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Photos</div>
+    <div class="photo-grid">${e.photos.map(s=>`<div class="photo-thumb"><img src="${s}" /></div>`).join('')}</div>`:''}
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="App.show('reports',{patientId:'${id}'})">📊 Report</button>
+      <button class="btn btn-primary" onclick="App.show('book',{patientId:'${id}'})">📅 Book</button>
+    </div>
+    <div style="height:40px"></div>
+  </div>`;
+}
+
+'use strict';
+
+// -- TEMPLATES SCREEN -----------------------------------------
+function screenTemplates(){
+  const t=DB.getTemplates();
+  const cats=t.categories||{...DEFAULT_CATS};
+  function tagList(field,items){
+    return `<div class="tags-wrap" id="tags_${field}">`+
+      (items||[]).map((v,i)=>`<span class="template-tag">${escHtml(v)}<button onclick="removeTag('${field}',${i})">×</button></span>`).join('')+
+      `</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="tagInput_${field}" class="form-control" placeholder="Add new..." style="flex:1" onkeydown="if(event.key==='Enter')addTag('${field}')" />
+        <button class="btn btn-secondary btn-sm" onclick="addTag('${field}')">Add</button>
+      </div>`;
+  }
+  return buildHeader(todayKey(),false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">Templates</span>
+    <div></div>
+  </div>
+  <div class="screen-body">
+    <div class="form-section">
+      <div class="form-section-title">🏥 Hospital Names</div>
+      ${tagList('hospitals',t.hospitals)}
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">👨‍⚕️ Admitting Doctors</div>
+      ${tagList('doctors',t.doctors)}
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">⚡ Procedures</div>
+      ${tagList('procedures',t.procedures)}
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">🔬 Diagnoses</div>
+      ${tagList('diagnoses',t.diagnoses)}
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">📁 Category Names (A–J)</div>
+      <div style="margin-bottom:8px;font-size:12px;color:var(--text3)">Edit category labels used for patient grouping.</div>
+      ${Object.entries(cats).map(([k,v])=>`
+        <div class="cat-row">
+          <div class="cat-key">${k}</div>
+          <input class="cat-name-input" data-catkey="${k}" value="${escHtml(v)}" placeholder="Category name" onchange="saveCatName('${k}',this.value)" />
+        </div>`).join('')}
+    </div>
+    <div style="height:40px"></div>
+  </div>`;
+}
+window.addTag=function(field){
+  const inp=document.getElementById('tagInput_'+field);
+  if(!inp||!inp.value.trim()) return;
+  const t=DB.getTemplates();
+  if(!t[field]) t[field]=[];
+  if(!t[field].includes(inp.value.trim())){t[field].unshift(inp.value.trim());}
+  DB.setTemplates(t);
+  inp.value='';
+  App.show('templates');
+};
+window.removeTag=function(field,idx){
+  const t=DB.getTemplates();
+  t[field]=t[field]||[];
+  t[field].splice(idx,1);
+  DB.setTemplates(t);
+  App.show('templates');
+};
+window.saveCatName=function(key,val){
+  const t=DB.getTemplates();
+  t.categories=t.categories||{...DEFAULT_CATS};
+  t.categories[key]=val.trim()||key;
+  DB.setTemplates(t);
+};
+
+// -- SETTINGS SCREEN ------------------------------------------
+function screenSettings(){
+  const prof=DB.getProfile();
+  const initials=(prof.firstName||'D')[0].toUpperCase();
+  return buildHeader(todayKey(),false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">Settings</span>
+    <div></div>
+  </div>
+  <div class="screen-body">
+    <div class="profile-header">
+      <div class="profile-pic-circle" style="width:80px;height:80px" onclick="document.getElementById('editPic').click()">
+        ${prof.profilePic?`<img src="${prof.profilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`:`<span class="placeholder" style="font-size:28px">${initials}</span>`}
+        <div class="overlay" style="border-radius:50%">📷</div>
+      </div>
+      <input type="file" id="editPic" accept="image/*" style="display:none" onchange="previewPic(this,'editPicPrev','editPicData')" />
+      <input type="hidden" id="editPicData" value="${escHtml(prof.profilePic||'')}" />
+      <div class="profile-name">Dr. ${escHtml(prof.firstName||'')} ${escHtml(prof.lastName||'')}</div>
+      <div class="profile-degree">${escHtml(prof.degree||'')} · ${escHtml(prof.designation||'')}</div>
+    </div>
+    <div class="form-screen" style="padding-top:16px">
+      <div class="form-section">
+        <div class="form-section-title">Edit Profile</div>
+        <div class="form-group">
+          <label class="form-label">First Name <span class="req">*</span></label>
+          <input id="efName" class="form-control" value="${escHtml(prof.firstName||'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input id="elName" class="form-control" value="${escHtml(prof.lastName||'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Medical Degree</label>
+          <input id="eDeg" class="form-control" value="${escHtml(prof.degree||'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Designation</label>
+          <input id="eDes" class="form-control" value="${escHtml(prof.designation||'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input id="ePhone" class="form-control" type="tel" maxlength="10" value="${escHtml(prof.phone||'')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input id="eEmail" class="form-control" type="email" value="${escHtml(prof.email||'')}" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="updateProfile()">💾 Update Profile</button>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Data</div>
+        <button class="btn btn-danger btn-full" onclick="confirmClearData()">🗑 Clear All Data</button>
+      </div>
+      <div style="height:40px"></div>
+    </div>
+  </div>`;
+}
+window.updateProfile=function(){
+  const fn=document.getElementById('efName').value.trim();
+  if(!fn){toast('First name required','error');return;}
+  const pic=document.getElementById('editPicData').value||DB.getProfile().profilePic||null;
+  DB.setProfile({firstName:fn,lastName:document.getElementById('elName').value.trim(),
+    degree:document.getElementById('eDeg').value.trim(),designation:document.getElementById('eDes').value.trim(),
+    phone:document.getElementById('ePhone').value.trim(),email:document.getElementById('eEmail').value.trim(),profilePic:pic});
+  toast('Profile updated!');
+  App.show('settings');
+};
+window.confirmClearData=function(){
+  showModal(`<div class="modal-title">⚠️ Clear All Data?</div>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:20px">This will delete all patients, bookings and templates. Your profile will be kept.</p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="clearData()">Clear All</button>
+    </div>`);
+};
+window.clearData=function(){
+  DB.setPatients([]);DB.setTemplates({hospitals:[],doctors:[],categories:{...DEFAULT_CATS},diagnoses:[],procedures:[]});DB.setBookings([]);
+  closeModal();toast('Data cleared','info');App.show('home');
+};
+
+// -- REPORTS SCREEN -------------------------------------------
+function screenReports(data={}){
+  const patients=DB.getPatients();
+  const {patientId}=data;
+  const cats=DB.getTemplates().categories||{};
+  let html=buildHeader(todayKey(),false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">Reports</span>
+    <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨 Print</button>
+  </div>
+  <div class="screen-body">`;
+
+  const toShow=patientId?patients.filter(p=>p.id===patientId):patients;
+  if(!toShow.length){html+=`<div class="empty-state"><div class="ei">📊</div><p>No patients to report.</p></div>`;
+  } else {
+    toShow.forEach(p=>{
+      const color=COLORS[p.colourCode]||COLORS.Blue;
+      const ageY=Math.floor((p.ageMonths||0)/12),ageM=(p.ageMonths||0)%12;
+      const entries=p.entries||{};
+      const lastDate=Object.keys(entries).sort().pop();
+      const e=lastDate?entries[lastDate]:{};
+      html+=`
+      <div class="report-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-size:16px;font-weight:700;color:${color}">${escHtml(p.name)}</div>
+          <span style="font-size:11px;color:var(--text3)">${lastDate?fmtDate(lastDate):''}</span>
+        </div>
+        <div class="report-row"><label>Gender / Age</label><span>${p.gender||'—'} · ${ageY?ageY+'yr ':''} ${ageM?ageM+'mo':''}</span></div>
+        <div class="report-row"><label>Phone</label><span>${p.phone||'—'}</span></div>
+        <div class="report-row"><label>Patient ID</label><span>${escHtml(p.patientId||'—')}</span></div>
+        <div class="report-row"><label>Hospital</label><span>${escHtml(p.hospitalName||'—')}</span></div>
+        <div class="report-row"><label>Room</label><span>${escHtml(p.roomNo||'—')}</span></div>
+        <div class="report-row"><label>Admitting Doctor</label><span>${escHtml(p.admittingDoctor||'—')}</span></div>
+        <div class="report-row"><label>Category</label><span>${escHtml(cats[p.category]||p.category||'—')}</span></div>
+        <div class="report-row"><label>Diagnosis</label><span>${escHtml(p.diagnosis||'—')}</span></div>
+        <div class="report-row"><label>Last Status</label><span style="color:${e.status==='Done'?'var(--green)':'var(--orange)'}">${e.status||'—'}</span></div>
+        <div class="report-row"><label>Last Action</label><span>${e.action||'—'}</span></div>
+        ${e.procedure?`<div class="report-row"><label>Procedure</label><span>${escHtml(e.procedure)}</span></div>`:''}
+        ${Object.keys(entries).length>0?`
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:8px">VISIT HISTORY (${Object.keys(entries).length} days)</div>
+          ${Object.keys(entries).sort().reverse().slice(0,5).map(dk=>`
+            <div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text2)">${fmtDate(dk)}</span><span style="color:${entries[dk].status==='Done'?'var(--green)':'var(--orange)'}">${entries[dk].status||''}</span></div>
+              ${entries[dk].dailyNote?`<div style="color:var(--text3);margin-top:3px">${entries[dk].dailyNote.replace(/<[^>]+>/g,' ').slice(0,80)}...</div>`:''}
+            </div>`).join('')}
+        </div>`:''}
+      </div>`;
+    });
+  }
+  html+=`<div style="height:40px"></div></div>`;
+  return html;
+}
+
+// -- BOOK PROCEDURE SCREEN ------------------------------------
+function screenBook(data={}){
+  const patients=DB.getPatients();
+  const bookings=DB.getBookings();
+  const {patientId}=data;
+  const selPat=patientId?patients.find(p=>p.id===patientId):null;
+  const t=DB.getTemplates();
+  return buildHeader(todayKey(),false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">Book Procedure</span>
+    <div></div>
+  </div>
+  <div class="screen-body">
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Patient <span class="req">*</span></label>
+        <select id="bkPat" class="form-control">
+          <option value="">Select patient...</option>
+          ${patients.map(p=>`<option value="${p.id}" ${selPat&&selPat.id===p.id?'selected':''}>${escHtml(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group autocomplete-wrap">
+        <label class="form-label">Procedure <span class="req">*</span></label>
+        <input id="bkProc" class="form-control" placeholder="Procedure name" autocomplete="off" value="${selPat?'':''}" />
+        <div id="bkProcList" class="autocomplete-list" style="display:none"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input id="bkDate" class="form-control" type="date" value="${todayKey()}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time <span class="req">*</span></label>
+          <input id="bkTime" class="form-control" type="time" />
+        </div>
+      </div>
+      <div class="form-group autocomplete-wrap">
+        <label class="form-label">Hospital Name</label>
+        <input id="bkHosp" class="form-control" placeholder="Hospital" value="${selPat?escHtml(selPat.hospitalName||''):''}" autocomplete="off" />
+        <div id="bkHospList" class="autocomplete-list" style="display:none"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-full" onclick="saveBooking()">📅 Book & Add to Calendar</button>
+      </div>
+    </div>
+    <div style="margin-top:20px">
+      <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px">UPCOMING BOOKINGS</div>
+      ${bookings.length===0?`<div class="empty-state" style="padding:20px"><div class="ei">📭</div><p>No bookings yet.</p></div>`:
+        bookings.sort((a,b)=>a.date.localeCompare(b.date)).map(b=>{
+          const pat=patients.find(p=>p.id===b.patientId);
+          return `<div class="booking-card">
+            <div class="booking-time"><div class="btime">${b.time||'--:--'}</div><div class="bdate">${b.date?fmtDate(b.date).split(',')[0]:''}</div></div>
+            <div class="booking-info">
+              <div class="booking-name">${escHtml(pat?pat.name:b.patientName||'Unknown')}</div>
+              <div class="booking-proc">⚡ ${escHtml(b.procedure||'—')}</div>
+              <div class="booking-hosp">🏥 ${escHtml(b.hospital||'—')}</div>
+            </div>
+            <button class="btn btn-sm ${b.status==='Done'?'btn-secondary':'btn-primary'}" onclick="markBookingDone('${b.id}')">${b.status==='Done'?'✓ Done':'Mark Done'}</button>
+          </div>`;
+        }).join('')}
+    </div>
+    <div style="height:40px"></div>
+  </div>`;
+}
+window.saveBooking=function(){
+  const patId=document.getElementById('bkPat').value;
+  const proc=document.getElementById('bkProc').value.trim();
+  const date=document.getElementById('bkDate').value;
+  const time=document.getElementById('bkTime').value;
+  const hosp=document.getElementById('bkHosp').value.trim();
+  if(!patId){toast('Select a patient','error');return;}
+  if(!proc){toast('Enter a procedure','error');return;}
+  if(!date){toast('Select a date','error');return;}
+  const patients=DB.getPatients();
+  const pat=patients.find(p=>p.id===patId);
+  const booking={id:genId(),patientId:patId,patientName:pat?pat.name:'',procedure:proc,date,time,hospital:hosp,status:'Pending',createdAt:new Date().toISOString()};
+  const bookings=DB.getBookings();
+  bookings.push(booking);
+  DB.setBookings(bookings);
+  if(proc) addToTemplate('procedures',proc);
+  if(hosp) addToTemplate('hospitals',hosp);
+  // Open Google Calendar
+  if(date&&time){
+    const dt=new Date(`${date}T${time}:00`);
+    const end=new Date(dt.getTime()+3600000);
+    const fmt=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const calUrl=`https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(proc+' – '+(pat?pat.name:''))}&dates=${fmt(dt)}/${fmt(end)}&details=${encodeURIComponent('Patient: '+(pat?pat.name:'')+'\nHospital: '+hosp)}&location=${encodeURIComponent(hosp)}`;
+    window.open(calUrl,'_blank');
+  }
+  toast('Booking saved!');
+  App.show('book');
+};
+window.markBookingDone=function(id){
+  const bookings=DB.getBookings();
+  const idx=bookings.findIndex(b=>b.id===id);
+  if(idx!==-1){bookings[idx].status='Done';DB.setBookings(bookings);}
+  App.show('book');
+};
+
+// -- NOTIFICATIONS SCREEN -------------------------------------
+function screenNotifications(){
+  const bookings=DB.getBookings().filter(b=>b.status==='Pending');
+  const patients=DB.getPatients();
+  return buildHeader(todayKey(),false)+`
+  <div class="section-header">
+    <button class="back-btn" onclick="Router.back()">←</button>
+    <span class="section-title">Notifications</span>
+    <div></div>
+  </div>
+  <div class="screen-body">
+    ${bookings.length===0?`<div class="empty-state"><div class="ei">🔔</div><p>All caught up! No pending bookings.</p></div>`:
+      bookings.map(b=>{
+        const pat=patients.find(p=>p.id===b.patientId);
+        const isPast=b.date<todayKey();
+        return `<div class="notif-card ${isPast?'notif-pending':''}">
+          <div class="notif-icon">${isPast?'🔴':'📅'}</div>
+          <div class="notif-content">
+            <div class="notif-title">${escHtml(b.procedure||'Procedure')}</div>
+            <div class="notif-sub">Patient: ${escHtml(pat?pat.name:b.patientName||'Unknown')}</div>
+            <div class="notif-sub">🏥 ${escHtml(b.hospital||'—')}</div>
+            <div class="notif-time">📅 ${b.date?fmtDate(b.date):''} ${b.time?'· '+b.time:''}</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="markBookingDone('${b.id}')">Done</button>
+        </div>`;
+      }).join('')}
+    <div style="height:40px"></div>
+  </div>`;
+}
+
+'use strict';
+
+// -----------------------------------------------
+// APP CONTROLLER
+// -----------------------------------------------
+window.App={
+  currentScreen:'',
+  currentData:{},
+
+  show(screen,data={}){
+    this.currentScreen=screen;
+    this.currentData=data;
+    const app=document.getElementById('app');
+    // Preserve overlays
+    const toast=document.getElementById('toast-container');
+    const modal=document.getElementById('modal-overlay');
+    app.innerHTML='';
+    if(toast) app.appendChild(toast);
+    if(modal) app.appendChild(modal);
+
+    let html='';
+    switch(screen){
+      case 'setup':      html=screenSetup(); break;
+      case 'home':       html=screenHome(data); break;
+      case 'addPatient': html=screenAddPatient(data); break;
+      case 'patient':    html=screenPatient(data); break;
+      case 'templates':  html=screenTemplates(); break;
+      case 'settings':   html=screenSettings(); break;
+      case 'reports':    html=screenReports(data); break;
+      case 'book':       html=screenBook(data); break;
+      case 'notifications': html=screenNotifications(); break;
+      default:           html=screenHome(data);
+    }
+
+    const wrapper=document.createElement('div');
+    wrapper.className='screen';
+    wrapper.innerHTML=html;
+    app.appendChild(wrapper);
+
+    // Post-render hooks
+    this._afterRender(screen,data);
+  },
+
+  _afterRender(screen,data){
+    const t=DB.getTemplates();
+
+    if(screen==='addPatient'){
+      // Set existing pic preview
+      const patPicData=document.getElementById('patPicData');
+      if(patPicData&&patPicData.value){
+        const prev=document.getElementById('patPicPreview');
+        if(prev){prev.innerHTML=`<img src="${patPicData.value}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`;prev.className='';}
+      }
+      // Set daily note content
+      const patients=DB.getPatients();
+      const p=data.id?patients.find(x=>x.id===data.id):null;
+      const e=p?getEntryForDate(p,data.dateKey||todayKey()):null;
+      if(e) setRteContent('pNote',e.dailyNote||'');
+
+      // Init photos
+      initPhotos(e?e.photos||[]:[]);
+      renderPhotos();
+      setupPhotoInput();
+
+      // Autocompletes
+      autocomplete('pHosp','pHospList',t.hospitals||[]);
+      autocomplete('pAdDoc','pAdDocList',t.doctors||[]);
+      autocomplete('pProc','pProcList',t.procedures||[]);
+
+      // Status toggle label
+      const st=document.getElementById('statusToggle');
+      const sl=document.getElementById('statusLabel');
+      if(st&&sl){st.addEventListener('click',()=>{sl.textContent=st.classList.contains('done')?'Done':'Pending';});}
+    }
+
+    if(screen==='book'){
+      autocomplete('bkProc','bkProcList',t.procedures||[]);
+      autocomplete('bkHosp','bkHospList',t.hospitals||[]);
+    }
+
+    if(screen==='settings'){
+      // Show existing pic
+      const prof=DB.getProfile();
+      if(prof.profilePic){
+        const prev=document.getElementById('editPicPrev');
+        if(prev){prev.innerHTML=`<img src="${prof.profilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />`;prev.className='';}
+      }
+    }
+  }
+};
+
+// -----------------------------------------------
+// INIT
+// -----------------------------------------------
+function initApp(){
+  try{
+    console.log('[DocDiary] initApp called, DB:', typeof DB, 'screenSetup:', typeof screenSetup);
+    if(!DB.isSetup()) App.show('setup');
+    else App.show('home',{dateKey:todayKey()});
+    console.log('[DocDiary] App rendered ok');
+  }catch(err){
+    console.error('[DocDiary] INIT ERROR:',err);
+    document.getElementById('app').innerHTML='<div style="color:red;padding:20px;white-space:pre">ERROR: '+err.message+'<br>'+err.stack+'</div>';
+  }
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initApp);
+} else {
+  initApp();
+}
+
+  </script>
+</body>
+</html>
